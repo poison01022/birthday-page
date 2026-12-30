@@ -220,12 +220,14 @@ FONTS_IMPORT = "@import url('https://fonts.googleapis.com/css2?family=Playfair+D
 
 # ====================== Helpers ======================
 def find_image(n):
-    """Looks for image_1.jpg or image1.jpg (also .jpeg / .png / .webp, any letter case)."""
-    for name in (f"image_{n}", f"image{n}"):
-        for ext in ("jpg", "jpeg", "png", "webp", "JPG", "JPEG", "PNG", "WEBP"):
-            path = f"{name}.{ext}"
-            if os.path.exists(path):
-                return path
+    """Finds image_1 / image1 with any letter case, any of jpg/jpeg/png/webp, even inside subfolders."""
+    base = os.path.dirname(os.path.abspath(__file__))
+    wanted = {f"image_{n}", f"image{n}"}
+    for root, _, files in os.walk(base):
+        for f in sorted(files):
+            name, ext = os.path.splitext(f)
+            if name.lower() in wanted and ext.lower() in (".jpg", ".jpeg", ".png", ".webp"):
+                return os.path.join(root, f)
     return None
 
 
